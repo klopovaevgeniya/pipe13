@@ -1,0 +1,56 @@
+stages:
+  - build
+  - lint
+  - functional
+
+variables:
+  DJANGO_SETTINGS_MODULE: "csstd.settings"
+  VENV_PATH: ".venv"
+
+before_script:
+  - python3 -m venv $VENV_PATH
+  - source $VENV_PATH/bin/activate
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+
+build_project:
+  stage: build
+  script:
+    - mkdir -p artifacts
+    - python3 manage.py collectstatic --noinput > artifacts/collectstatic.txt
+  artifacts:
+    when: always
+    paths:
+      - artifacts/collectstatic.txt
+      - staticfiles/
+
+lint_flake8:
+  stage: lint
+  script:
+    - pip install flake8
+    - mkdir -p artifacts
+    - flake8 . --exclude venv,.venv,**/migrations/* --max-line-length=120 > artifacts/flake8.txt
+  artifacts:
+    when: always
+    paths:
+      - artifacts/flake8.txt
+
+migrations_check:
+  stage: functional
+  script:
+    - mkdir -p artifacts
+    - python3 manage.py makemigrations --check --dry-run > artifacts/migrations_check.txt
+  artifacts:
+    when: always
+    paths:
+      - artifacts/migrations_check.txt
+
+django_check:
+  stage: functional
+  script:
+    - mkdir -p artifacts
+    - python3 manage.py check > artifacts/django_check.txt
+  artifacts:
+    when: always
+    paths:
+      - artifacts/django_check.txt
