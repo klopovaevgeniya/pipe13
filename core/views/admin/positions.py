@@ -3,12 +3,12 @@ from core.decorators import admin_required
 from core.models import Position
 from django.contrib import messages
 
+
 @admin_required
 def position_list(request):
-    positions = Position.objects.order_by('name')
-    return render(request, "admin/positions/list.html", {
-        "positions": positions
-    })
+    positions = Position.objects.order_by("name")
+    return render(request, "admin/positions/list.html", {"positions": positions})
+
 
 @admin_required
 def position_create(request):
@@ -22,9 +22,8 @@ def position_create(request):
             messages.success(request, "Должность создана")
             return redirect("admin_positions")
 
-    return render(request, "admin/positions/form.html", {
-        "mode": "create"
-    })
+    return render(request, "admin/positions/form.html", {"mode": "create"})
+
 
 @admin_required
 def position_edit(request, pk):
@@ -41,10 +40,10 @@ def position_edit(request, pk):
             messages.success(request, "Должность обновлена")
             return redirect("admin_positions")
 
-    return render(request, "admin/positions/form.html", {
-        "position": position,
-        "mode": "edit"
-    })
+    return render(
+        request, "admin/positions/form.html", {"position": position, "mode": "edit"}
+    )
+
 
 @admin_required
 def position_delete(request, pk):

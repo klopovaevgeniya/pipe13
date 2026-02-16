@@ -7,26 +7,50 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('core', '0004_manager_notifications'),
+        ("core", "0004_manager_notifications"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='managerprojectnotification',
-            options={'managed': True},
+            name="managerprojectnotification",
+            options={"managed": True},
         ),
         migrations.CreateModel(
-            name='EmployeeProjectAssignmentNotification',
+            name="EmployeeProjectAssignmentNotification",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('seen', models.BooleanField(default=False)),
-                ('created_at', models.DateTimeField(blank=True, null=True)),
-                ('employee', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to='core.employee')),
-                ('project', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to='core.project')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("seen", models.BooleanField(default=False)),
+                ("created_at", models.DateTimeField(blank=True, null=True)),
+                (
+                    "employee",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="core.employee",
+                    ),
+                ),
+                (
+                    "project",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="core.project",
+                    ),
+                ),
             ],
             options={
-                'db_table': 'employee_project_assignment_notifications',
-                'managed': True,
+                "db_table": "employee_project_assignment_notifications",
+                "managed": True,
             },
         ),
     ]

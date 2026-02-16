@@ -1,7 +1,14 @@
 from django.db import connection
 from django.shortcuts import render, redirect, get_object_or_404
 from core.decorators import admin_required
-from core.models import Employee, Position, Department, Project, ProjectParticipant, ProjectTask
+from core.models import (
+    Employee,
+    Position,
+    Department,
+    Project,
+    ProjectParticipant,
+    ProjectTask,
+)
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.core.mail import EmailMultiAlternatives
@@ -9,30 +16,89 @@ from django.conf import settings
 import random
 import string
 
+
 def transliterate(text):
     translit_dict = {
-        'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e',
-        'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm',
-        'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
-        'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
-        'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
-        'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'G', 'Д': 'D', 'Е': 'E', 'Ё': 'E',
-        'Ж': 'Zh', 'З': 'Z', 'И': 'I', 'Й': 'Y', 'К': 'K', 'Л': 'L', 'М': 'M',
-        'Н': 'N', 'О': 'O', 'П': 'P', 'Р': 'R', 'С': 'S', 'Т': 'T', 'У': 'U',
-        'Ф': 'F', 'Х': 'Kh', 'Ц': 'Ts', 'Ч': 'Ch', 'Ш': 'Sh', 'Щ': 'Shch',
-        'Ъ': '', 'Ы': 'Y', 'Ь': '', 'Э': 'E', 'Ю': 'Yu', 'Я': 'Ya'
+        "а": "a",
+        "б": "b",
+        "в": "v",
+        "г": "g",
+        "д": "d",
+        "е": "e",
+        "ё": "e",
+        "ж": "zh",
+        "з": "z",
+        "и": "i",
+        "й": "y",
+        "к": "k",
+        "л": "l",
+        "м": "m",
+        "н": "n",
+        "о": "o",
+        "п": "p",
+        "р": "r",
+        "с": "s",
+        "т": "t",
+        "у": "u",
+        "ф": "f",
+        "х": "kh",
+        "ц": "ts",
+        "ч": "ch",
+        "ш": "sh",
+        "щ": "shch",
+        "ъ": "",
+        "ы": "y",
+        "ь": "",
+        "э": "e",
+        "ю": "yu",
+        "я": "ya",
+        "А": "A",
+        "Б": "B",
+        "В": "V",
+        "Г": "G",
+        "Д": "D",
+        "Е": "E",
+        "Ё": "E",
+        "Ж": "Zh",
+        "З": "Z",
+        "И": "I",
+        "Й": "Y",
+        "К": "K",
+        "Л": "L",
+        "М": "M",
+        "Н": "N",
+        "О": "O",
+        "П": "P",
+        "Р": "R",
+        "С": "S",
+        "Т": "T",
+        "У": "U",
+        "Ф": "F",
+        "Х": "Kh",
+        "Ц": "Ts",
+        "Ч": "Ch",
+        "Ш": "Sh",
+        "Щ": "Shch",
+        "Ъ": "",
+        "Ы": "Y",
+        "Ь": "",
+        "Э": "E",
+        "Ю": "Yu",
+        "Я": "Ya",
     }
-    result = ''
+    result = ""
     for char in text:
         result += translit_dict.get(char, char)
     return result
 
+
 @admin_required
 def employee_list(request):
-    employees = Employee.objects.select_related('employee_user', 'position', 'department').order_by('last_name')
-    return render(request, "admin/employees/list.html", {
-        "employees": employees
-    })
+    employees = Employee.objects.select_related(
+        "employee_user", "position", "department"
+    ).order_by("last_name")
+    return render(request, "admin/employees/list.html", {"employees": employees})
+
 
 @admin_required
 def employee_create(request):
@@ -58,8 +124,11 @@ def employee_create(request):
                 # Check if username exists in Django User or custom users table
                 user_exists = User.objects.filter(username=username).exists()
                 from django.db import connection
+
                 with connection.cursor() as cursor:
-                    cursor.execute("SELECT COUNT(*) FROM users WHERE username = %s", [username])
+                    cursor.execute(
+                        "SELECT COUNT(*) FROM users WHERE username = %s", [username]
+                    )
                     users_count = cursor.fetchone()[0]
                 if not user_exists and users_count == 0:
                     break
@@ -67,10 +136,14 @@ def employee_create(request):
                 counter += 1
 
             # Generate random password
-            password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
+            password = "".join(
+                random.choices(string.ascii_letters + string.digits, k=8)
+            )
 
             # Create User
-            user = User.objects.create_user(username=username, email=email, password=password)
+            user = User.objects.create_user(
+                username=username, email=email, password=password
+            )
 
             # Create Employee
             employee = Employee.objects.create(
@@ -83,26 +156,29 @@ def employee_create(request):
                 email=email,
                 phone=phone,
                 hire_date=hire_date,
-                is_active=is_active
+                is_active=is_active,
             )
 
             # Determine role based on position
-            role = 'employee'
+            role = "employee"
             if position_id:
                 position = Position.objects.get(id=position_id)
                 if position.name == "Руководитель проекта":
-                    role = 'project_manager'
+                    role = "project_manager"
 
             # Insert into users table for authentication logging
             with connection.cursor() as cursor:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     INSERT INTO users (id, username, password_hash, role, is_active)
                     VALUES (%s, %s, crypt(%s, gen_salt('bf')), %s, %s)
-                """, [user.id, username, password, role, is_active])
+                """,
+                    [user.id, username, password, role, is_active],
+                )
 
             # Send email
-            subject = 'Добро пожаловать в ЦСУРТ!'
-            text_content = f'Добро пожаловать! Ваш логин: {username}, Ваш пароль: {password}. Легкой и успешной работы!'
+            subject = "Добро пожаловать в ЦСУРТ!"
+            text_content = f"Добро пожаловать! Ваш логин: {username}, Ваш пароль: {password}. Легкой и успешной работы!"
             html_content = f"""
 <!DOCTYPE html>
 <html lang="ru">
@@ -122,24 +198,31 @@ def employee_create(request):
 </body>
 </html>
 """
-            print(f"Created user: {username}, password: {password}, role: {role}")  # Для тестирования
-            msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [email])
+            print(
+                f"Created user: {username}, password: {password}, role: {role}"
+            )  # Для тестирования
+            msg = EmailMultiAlternatives(
+                subject, text_content, settings.DEFAULT_FROM_EMAIL, [email]
+            )
             msg.attach_alternative(html_content, "text/html")
             try:
                 msg.send()
             except Exception as e:
-                messages.warning(request, f"Сотрудник создан, но email не отправлен: {str(e)}")
+                messages.warning(
+                    request, f"Сотрудник создан, но email не отправлен: {str(e)}"
+                )
 
             messages.success(request, "Сотрудник создан")
             return redirect("admin_employees")
 
     positions = Position.objects.all()
     departments = Department.objects.all()
-    return render(request, "admin/employees/form.html", {
-        "mode": "create",
-        "positions": positions,
-        "departments": departments
-    })
+    return render(
+        request,
+        "admin/employees/form.html",
+        {"mode": "create", "positions": positions, "departments": departments},
+    )
+
 
 @admin_required
 def employee_edit(request, pk):
@@ -177,25 +260,33 @@ def employee_edit(request, pk):
                 employee.employee_user.save()
 
                 # Update role in users table based on new position
-                role = 'employee'
+                role = "employee"
                 if position_id:
                     position = Position.objects.get(id=position_id)
                     if position.name == "Руководитель проекта":
-                        role = 'project_manager'
+                        role = "project_manager"
                 with connection.cursor() as cursor:
-                    cursor.execute("UPDATE users SET role = %s WHERE id = %s", [role, employee.employee_user.id])
+                    cursor.execute(
+                        "UPDATE users SET role = %s WHERE id = %s",
+                        [role, employee.employee_user.id],
+                    )
 
             messages.success(request, "Сотрудник обновлен")
             return redirect("admin_employees")
 
     positions = Position.objects.all()
     departments = Department.objects.all()
-    return render(request, "admin/employees/form.html", {
-        "employee": employee,
-        "mode": "edit",
-        "positions": positions,
-        "departments": departments
-    })
+    return render(
+        request,
+        "admin/employees/form.html",
+        {
+            "employee": employee,
+            "mode": "edit",
+            "positions": positions,
+            "departments": departments,
+        },
+    )
+
 
 @admin_required
 def employee_delete(request, pk):
@@ -203,18 +294,28 @@ def employee_delete(request, pk):
 
     # Проверить связи с проектами
     managed_projects = Project.objects.filter(manager=employee)
-    participated_projects = ProjectParticipant.objects.filter(employee=employee).select_related('project')
-    assigned_tasks = ProjectTask.objects.filter(assigned_to=employee).select_related('project')
+    participated_projects = ProjectParticipant.objects.filter(
+        employee=employee
+    ).select_related("project")
+    assigned_tasks = ProjectTask.objects.filter(assigned_to=employee).select_related(
+        "project"
+    )
 
-    in_projects = managed_projects.exists() or participated_projects.exists() or assigned_tasks.exists()
+    in_projects = (
+        managed_projects.exists()
+        or participated_projects.exists()
+        or assigned_tasks.exists()
+    )
     projects_list = set()
     if managed_projects:
-        projects_list.update(managed_projects.values_list('name', flat=True))
+        projects_list.update(managed_projects.values_list("name", flat=True))
     if participated_projects:
-        projects_list.update(participated_projects.values_list('project__name', flat=True))
+        projects_list.update(
+            participated_projects.values_list("project__name", flat=True)
+        )
     if assigned_tasks:
-        projects_list.update(assigned_tasks.values_list('project__name', flat=True))
-    projects_str = ', '.join(projects_list)
+        projects_list.update(assigned_tasks.values_list("project__name", flat=True))
+    projects_str = ", ".join(projects_list)
 
     if request.method == "POST":
         # Каскадное удаление связей
@@ -228,8 +329,12 @@ def employee_delete(request, pk):
         return redirect("admin_employees")
 
     # GET: показать страницу подтверждения
-    return render(request, "admin/employees/delete.html", {
-        "employee": employee,
-        "in_projects": in_projects,
-        "projects_str": projects_str,
-    })
+    return render(
+        request,
+        "admin/employees/delete.html",
+        {
+            "employee": employee,
+            "in_projects": in_projects,
+            "projects_str": projects_str,
+        },
+    )

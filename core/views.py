@@ -5,10 +5,8 @@
 def project_delete(request, pk):
     project = get_object_or_404(Project, pk=pk)
 
-    if request.method == 'POST':
+    if request.method == "POST":
         project.delete()
-        return redirect('admin_projects')
+        return redirect("admin_projects")
 
-    return render(request, 'admin/projects/delete.html', {
-        'project': project
-    })
+    return render(request, "admin/projects/delete.html", {"project": project})

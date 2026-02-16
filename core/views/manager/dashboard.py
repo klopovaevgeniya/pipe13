@@ -4,57 +4,75 @@ from core.models import Employee, Project, ProjectTask, ProjectParticipant
 from datetime import date
 
 
-@role_required(['project_manager'])
+@role_required(["project_manager"])
 def manager_dashboard(request):
     # Получаем объект Employee для текущего пользователя (руководителя)
-    employee = Employee.objects.filter(employee_user_id=request.session.get('user_id')).first()
-    
+    employee = Employee.objects.filter(
+        employee_user_id=request.session.get("user_id")
+    ).first()
+
     if not employee:
         # Если нет вязи с Employee, используем User напрямую
-        projects = Project.objects.filter(manager__employee_user=request.user).select_related('status', 'type')
+        projects = Project.objects.filter(
+            manager__employee_user=request.user
+        ).select_related("status", "type")
     else:
         # Получаем все проекты, где текущий пользователь является руководителем
-        projects = Project.objects.filter(manager=employee).select_related('status', 'type')
-    
+        projects = Project.objects.filter(manager=employee).select_related(
+            "status", "type"
+        )
+
     # Активные проекты (исключаем завершённые)
-    active_projects = projects.exclude(status__name__icontains='завершён')
-    
+    active_projects = projects.exclude(status__name__icontains="завершён")
+
     # Получаем все задачи для проектов руководителя
     if employee:
         all_tasks = ProjectTask.objects.filter(project__manager=employee)
     else:
-        all_tasks = ProjectTask.objects.filter(project__manager__employee_user=request.user)
-    
+        all_tasks = ProjectTask.objects.filter(
+            project__manager__employee_user=request.user
+        )
+
     # Задачи на сегодня (не завершённые)
-    today_tasks = all_tasks.filter(
-        due_date=date.today()
-    ).exclude(status__icontains='завершена')
-    
+    today_tasks = all_tasks.filter(due_date=date.today()).exclude(
+        status__icontains="завершена"
+    )
+
     # Получаем уникальных членов команды (участников всех проектов руководителя)
     if employee:
-        team_members = ProjectParticipant.objects.filter(
-            project__manager=employee
-        ).values('employee').distinct().count()
+        team_members = (
+            ProjectParticipant.objects.filter(project__manager=employee)
+            .values("employee")
+            .distinct()
+            .count()
+        )
     else:
-        team_members = ProjectParticipant.objects.filter(
-            project__manager__employee_user=request.user
-        ).values('employee').distinct().count()
-    
+        team_members = (
+            ProjectParticipant.objects.filter(
+                project__manager__employee_user=request.user
+            )
+            .values("employee")
+            .distinct()
+            .count()
+        )
+
     # Последние проекты для отображения на дашборде
     recent_projects = active_projects[:3]
-    
+
     # Последние задачи
-    recent_tasks = all_tasks.exclude(status__icontains='завершена').order_by('-due_date')[:5]
-    
+    recent_tasks = all_tasks.exclude(status__icontains="завершена").order_by(
+        "-due_date"
+    )[:5]
+
     context = {
-        'user': request.user,
-        'employee': employee,
-        'active_projects_count': active_projects.count(),
-        'today_tasks_count': today_tasks.count(),
-        'team_members_count': team_members,
-        'total_projects_count': projects.count(),
-        'all_tasks_count': all_tasks.count(),
-        'recent_projects': recent_projects,
-        'recent_tasks': recent_tasks,
+        "user": request.user,
+        "employee": employee,
+        "active_projects_count": active_projects.count(),
+        "today_tasks_count": today_tasks.count(),
+        "team_members_count": team_members,
+        "total_projects_count": projects.count(),
+        "all_tasks_count": all_tasks.count(),
+        "recent_projects": recent_projects,
+        "recent_tasks": recent_tasks,
     }
-    return render(request, 'manager/dashboard.html', context)
+    return render(request, "manager/dashboard.html", context)

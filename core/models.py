@@ -11,11 +11,11 @@ class AuditLog(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'audit_log'
+        db_table = "audit_log"
 
 
 class Contact(models.Model):
-    partner = models.ForeignKey('Partner', models.CASCADE, blank=True, null=True)
+    partner = models.ForeignKey("Partner", models.CASCADE, blank=True, null=True)
     full_name = models.CharField(max_length=255)
     position = models.CharField(max_length=150, blank=True, null=True)
     email = models.CharField(max_length=100, blank=True, null=True)
@@ -24,7 +24,7 @@ class Contact(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'contacts'
+        db_table = "contacts"
 
 
 class Position(models.Model):
@@ -32,28 +32,40 @@ class Position(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'positions'
+        db_table = "positions"
 
     def __str__(self):
         return self.name
+
 
 class Department(models.Model):
     name = models.CharField(unique=True, max_length=100)
 
     class Meta:
         managed = False
-        db_table = 'departments'
+        db_table = "departments"
 
     def __str__(self):
         return self.name
 
+
 class Employee(models.Model):
-    employee_user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='employee', blank=True, null=True)
+    employee_user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="employee", blank=True, null=True
+    )
     last_name = models.CharField(max_length=100)
     first_name = models.CharField(max_length=100)
     middle_name = models.CharField(max_length=100, blank=True, null=True)
-    position = models.ForeignKey(Position, on_delete=models.SET_NULL, blank=True, null=True, db_column='position')
-    department = models.ForeignKey(Department, on_delete=models.SET_NULL, blank=True, null=True, db_column='department')
+    position = models.ForeignKey(
+        Position, on_delete=models.SET_NULL, blank=True, null=True, db_column="position"
+    )
+    department = models.ForeignKey(
+        Department,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        db_column="department",
+    )
     email = models.CharField(unique=True, max_length=100, blank=True, null=True)
     phone = models.CharField(max_length=20, blank=True, null=True)
     hire_date = models.DateField(blank=True, null=True)
@@ -61,18 +73,18 @@ class Employee(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'employees'
+        db_table = "employees"
 
 
 class EventParticipant(models.Model):
-    event = models.ForeignKey('Event', models.CASCADE, blank=True, null=True)
+    event = models.ForeignKey("Event", models.CASCADE, blank=True, null=True)
     participant_type = models.CharField(max_length=20, blank=True, null=True)
     employee = models.ForeignKey(Employee, models.CASCADE, blank=True, null=True)
-    partner = models.ForeignKey('Partner', models.CASCADE, blank=True, null=True)
+    partner = models.ForeignKey("Partner", models.CASCADE, blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'event_participants'
+        db_table = "event_participants"
 
 
 class EventType(models.Model):
@@ -81,7 +93,7 @@ class EventType(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'event_types'
+        db_table = "event_types"
 
 
 class Event(models.Model):
@@ -89,11 +101,11 @@ class Event(models.Model):
     type = models.ForeignKey(EventType, models.CASCADE, blank=True, null=True)
     start_datetime = models.DateTimeField(blank=True, null=True)
     end_datetime = models.DateTimeField(blank=True, null=True)
-    project = models.ForeignKey('Project', models.CASCADE, blank=True, null=True)
+    project = models.ForeignKey("Project", models.CASCADE, blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'events'
+        db_table = "events"
 
 
 class PartnerType(models.Model):
@@ -102,7 +114,7 @@ class PartnerType(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'partner_types'
+        db_table = "partner_types"
 
 
 class Partner(models.Model):
@@ -117,28 +129,30 @@ class Partner(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'partners'
+        db_table = "partners"
 
 
 class ProjectParticipant(models.Model):
-    project = models.ForeignKey('Project', models.CASCADE, blank=True, null=True)
+    project = models.ForeignKey("Project", models.CASCADE, blank=True, null=True)
     employee = models.ForeignKey(Employee, models.CASCADE, blank=True, null=True)
     role = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'project_participant'
-        unique_together = (('project', 'employee'),)
+        db_table = "project_participant"
+        unique_together = (("project", "employee"),)
+
 
 class ProjectPartner(models.Model):
-    project = models.ForeignKey('Project', models.CASCADE, blank=True, null=True)
+    project = models.ForeignKey("Project", models.CASCADE, blank=True, null=True)
     partner = models.ForeignKey(Partner, models.CASCADE, blank=True, null=True)
     role = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'project_partner'
-        unique_together = (('project', 'partner'),)
+        db_table = "project_partner"
+        unique_together = (("project", "partner"),)
+
 
 class ProjectStatus(models.Model):
     name = models.CharField(unique=True, max_length=50)
@@ -147,20 +161,22 @@ class ProjectStatus(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'project_statuses'
+        db_table = "project_statuses"
 
 
 class ProjectTask(models.Model):
-    project = models.ForeignKey('Project', models.CASCADE, blank=True, null=True)
+    project = models.ForeignKey("Project", models.CASCADE, blank=True, null=True)
     name = models.CharField(max_length=255)
     status = models.CharField(max_length=20, blank=True, null=True)
     priority = models.CharField(max_length=20, blank=True, null=True)
-    assigned_to = models.ForeignKey(Employee, models.CASCADE, db_column='assigned_to', blank=True, null=True)
+    assigned_to = models.ForeignKey(
+        Employee, models.CASCADE, db_column="assigned_to", blank=True, null=True
+    )
     due_date = models.DateField(blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'project_tasks'
+        db_table = "project_tasks"
 
 
 class ProjectType(models.Model):
@@ -169,7 +185,7 @@ class ProjectType(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'project_types'
+        db_table = "project_types"
 
 
 class Project(models.Model):
@@ -182,18 +198,21 @@ class Project(models.Model):
     start_date = models.DateField(blank=True, null=True)
     end_date = models.DateField(blank=True, null=True)
     budget = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    actual_cost = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
+    actual_cost = models.DecimalField(
+        max_digits=15, decimal_places=2, blank=True, null=True
+    )
     manager = models.ForeignKey(Employee, models.CASCADE, blank=True, null=True)
     created_at = models.DateTimeField(blank=True, null=True)
     updated_at = models.DateTimeField(blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'projects'
+        db_table = "projects"
 
 
 class ManagerProjectNotification(models.Model):
     """Уведомление о новом проекте для руководителя."""
+
     manager = models.ForeignKey(Employee, models.CASCADE, blank=True, null=True)
     project = models.ForeignKey(Project, models.CASCADE, blank=True, null=True)
     seen = models.BooleanField(default=False)
@@ -201,11 +220,12 @@ class ManagerProjectNotification(models.Model):
 
     class Meta:
         managed = True
-        db_table = 'manager_project_notifications'
+        db_table = "manager_project_notifications"
 
 
 class EmployeeProjectAssignmentNotification(models.Model):
     """Уведомление о назначении сотрудника на проект."""
+
     employee = models.ForeignKey(Employee, models.CASCADE, blank=True, null=True)
     project = models.ForeignKey(Project, models.CASCADE, blank=True, null=True)
     seen = models.BooleanField(default=False)
@@ -213,7 +233,7 @@ class EmployeeProjectAssignmentNotification(models.Model):
 
     class Meta:
         managed = True
-        db_table = 'employee_project_assignment_notifications'
+        db_table = "employee_project_assignment_notifications"
 
 
 class ResourceType(models.Model):
@@ -222,16 +242,16 @@ class ResourceType(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'resource_types'
+        db_table = "resource_types"
 
 
 class ResourceUsage(models.Model):
-    resource = models.ForeignKey('Resource', models.CASCADE, blank=True, null=True)
+    resource = models.ForeignKey("Resource", models.CASCADE, blank=True, null=True)
     project = models.ForeignKey(Project, models.CASCADE, blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'resource_usage'
+        db_table = "resource_usage"
 
 
 class Resource(models.Model):
@@ -241,7 +261,7 @@ class Resource(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'resources'
+        db_table = "resources"
 
 
 class User(models.Model):
@@ -253,7 +273,7 @@ class User(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'users'
+        db_table = "users"
 
     def __str__(self):
         return self.username
@@ -261,16 +281,17 @@ class User(models.Model):
 
 class ProjectChatMessage(models.Model):
     """Сообщение в чате проекта."""
-    project = models.ForeignKey(Project, models.CASCADE, related_name='chat_messages')
-    author = models.ForeignKey(Employee, models.CASCADE, related_name='chat_messages')
+
+    project = models.ForeignKey(Project, models.CASCADE, related_name="chat_messages")
+    author = models.ForeignKey(Employee, models.CASCADE, related_name="chat_messages")
     text = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         managed = True
-        db_table = 'project_chat_messages'
-        ordering = ['created_at']
+        db_table = "project_chat_messages"
+        ordering = ["created_at"]
 
     def __str__(self):
         return f"{self.author} - {self.project.name} ({self.created_at})"
@@ -278,14 +299,17 @@ class ProjectChatMessage(models.Model):
 
 class ProjectChatAttachment(models.Model):
     """Прикрепленный файл к сообщению чата."""
-    message = models.ForeignKey(ProjectChatMessage, models.CASCADE, related_name='attachments')
-    file = models.FileField(upload_to='project_chat_attachments/%Y/%m/%d/')
+
+    message = models.ForeignKey(
+        ProjectChatMessage, models.CASCADE, related_name="attachments"
+    )
+    file = models.FileField(upload_to="project_chat_attachments/%Y/%m/%d/")
     filename = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         managed = True
-        db_table = 'project_chat_attachments'
+        db_table = "project_chat_attachments"
 
     def __str__(self):
         return self.filename
@@ -293,13 +317,18 @@ class ProjectChatAttachment(models.Model):
 
 class ProjectChatMessageNotification(models.Model):
     """Уведомление о новом сообщении в чате проекта для сотрудников."""
-    project = models.ForeignKey(Project, models.CASCADE, related_name='chat_notifications')
-    employee = models.ForeignKey(Employee, models.CASCADE, related_name='chat_notifications')
+
+    project = models.ForeignKey(
+        Project, models.CASCADE, related_name="chat_notifications"
+    )
+    employee = models.ForeignKey(
+        Employee, models.CASCADE, related_name="chat_notifications"
+    )
     message = models.ForeignKey(ProjectChatMessage, models.CASCADE)
     seen = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         managed = True
-        db_table = 'project_chat_message_notifications'
-        unique_together = (('project', 'employee', 'message'),)
+        db_table = "project_chat_message_notifications"
+        unique_together = (("project", "employee", "message"),)

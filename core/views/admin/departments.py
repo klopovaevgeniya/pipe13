@@ -3,12 +3,12 @@ from core.decorators import admin_required
 from core.models import Department
 from django.contrib import messages
 
+
 @admin_required
 def department_list(request):
-    departments = Department.objects.order_by('name')
-    return render(request, "admin/departments/list.html", {
-        "departments": departments
-    })
+    departments = Department.objects.order_by("name")
+    return render(request, "admin/departments/list.html", {"departments": departments})
+
 
 @admin_required
 def department_create(request):
@@ -22,9 +22,8 @@ def department_create(request):
             messages.success(request, "Отдел создан")
             return redirect("admin_departments")
 
-    return render(request, "admin/departments/form.html", {
-        "mode": "create"
-    })
+    return render(request, "admin/departments/form.html", {"mode": "create"})
+
 
 @admin_required
 def department_edit(request, pk):
@@ -41,10 +40,12 @@ def department_edit(request, pk):
             messages.success(request, "Отдел обновлен")
             return redirect("admin_departments")
 
-    return render(request, "admin/departments/form.html", {
-        "department": department,
-        "mode": "edit"
-    })
+    return render(
+        request,
+        "admin/departments/form.html",
+        {"department": department, "mode": "edit"},
+    )
+
 
 @admin_required
 def department_delete(request, pk):

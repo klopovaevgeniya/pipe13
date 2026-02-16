@@ -1,26 +1,32 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from core.decorators import admin_required
-from core.models import Project, ProjectStatus, ProjectType, Employee, ManagerProjectNotification
+from core.models import (
+    Project,
+    ProjectStatus,
+    ProjectType,
+    Employee,
+    ManagerProjectNotification,
+)
 from django.contrib import messages
 from django.utils import timezone
-from datetime import date
+
 
 @admin_required
 def project_list(request):
-    projects = Project.objects.select_related(
-        "status", "type", "manager"
-    ).order_by("-created_at")
+    projects = Project.objects.select_related("status", "type", "manager").order_by(
+        "-created_at"
+    )
 
-    return render(request, "admin/projects/list.html", {
-        "projects": projects
-    })
+    return render(request, "admin/projects/list.html", {"projects": projects})
 
 
 @admin_required
 def project_create(request):
     statuses = ProjectStatus.objects.all()
     types = ProjectType.objects.all()
-    managers = Employee.objects.filter(is_active=True, position__name="Руководитель проекта")
+    managers = Employee.objects.filter(
+        is_active=True, position__name="Руководитель проекта"
+    )
 
     if request.method == "POST":
         name = request.POST.get("name")
@@ -37,7 +43,7 @@ def project_create(request):
                 status_id=request.POST.get("status"),
                 type_id=request.POST.get("type"),
                 manager_id=request.POST.get("manager"),
-                created_at=timezone.now()
+                created_at=timezone.now(),
             )
 
             # Создаём уведомление для менеджера, если он назначен
@@ -47,19 +53,18 @@ def project_create(request):
                         manager_id=project.manager_id,
                         project=project,
                         seen=False,
-                        created_at=timezone.now()
+                        created_at=timezone.now(),
                     )
             except Exception:
                 pass
 
             return redirect("admin_projects")
 
-    return render(request, "admin/projects/form.html", {
-        "statuses": statuses,
-        "types": types,
-        "managers": managers,
-        "mode": "create"
-    })
+    return render(
+        request,
+        "admin/projects/form.html",
+        {"statuses": statuses, "types": types, "managers": managers, "mode": "create"},
+    )
 
 
 @admin_required
@@ -67,7 +72,9 @@ def project_edit(request, pk):
     project = get_object_or_404(Project, pk=pk)
     statuses = ProjectStatus.objects.all()
     types = ProjectType.objects.all()
-    managers = Employee.objects.filter(is_active=True, position__name="Руководитель проекта")
+    managers = Employee.objects.filter(
+        is_active=True, position__name="Руководитель проекта"
+    )
 
     if request.method == "POST":
         name = request.POST.get("name")
@@ -94,33 +101,43 @@ def project_edit(request, pk):
                         manager_id=project.manager_id,
                         project=project,
                         seen=False,
-                        created_at=timezone.now()
+                        created_at=timezone.now(),
                     )
             except Exception:
                 pass
 
             return redirect("admin_projects")
 
-    return render(request, "admin/projects/form.html", {
-        "project": project,
-        "statuses": statuses,
-        "types": types,
-        "managers": managers,
-        "mode": "edit"
-    })
-
+    return render(
+        request,
+        "admin/projects/form.html",
+        {
+            "project": project,
+            "statuses": statuses,
+            "types": types,
+            "managers": managers,
+            "mode": "edit",
+        },
+    )
 
 
 @admin_required
 def project_detail(request, pk):
-    project = get_object_or_404(Project.objects.select_related('type', 'status', 'manager', 'manager__position', 'manager__department'), pk=pk)
+    project = get_object_or_404(
+        Project.objects.select_related(
+            "type", "status", "manager", "manager__position", "manager__department"
+        ),
+        pk=pk,
+    )
     budget_deviation = None
     if project.budget and project.actual_cost:
         budget_deviation = project.actual_cost - project.budget
-    return render(request, "admin/projects/detail.html", {
-        "project": project,
-        "budget_deviation": budget_deviation
-    })
+    return render(
+        request,
+        "admin/projects/detail.html",
+        {"project": project, "budget_deviation": budget_deviation},
+    )
+
 
 @admin_required
 def project_delete(request, pk):
