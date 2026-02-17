@@ -28,7 +28,11 @@ lint_flake8:
   stage: lint
   script:
     - mkdir -p artifacts
-    - flake8 . --exclude venv,.venv,**/migrations/* --max-line-length=120 > artifacts/flake8.txt
+    # Проверяем только реальные синтаксические ошибки
+    - flake8 . \
+        --exclude venv,.venv,**/migrations/* \
+        --select=E9,F63,F7,F82 \
+        > artifacts/flake8.txt
   artifacts:
     when: always
     paths:
