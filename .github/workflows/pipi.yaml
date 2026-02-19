@@ -1,0 +1,129 @@
+name: pipi CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+jobs:
+  build:
+    name: Build project
+    runs-on: ubuntu-latest
+
+    env:
+      DJANGO_SETTINGS_MODULE: csstd.settings
+      VENV_PATH: .venv
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Create venv and install dependencies
+        run: |
+          python3 -m venv $VENV_PATH
+          source $VENV_PATH/bin/activate
+          pip install --upgrade pip
+          pip install django flake8 "psycopg[binary]"
+
+      - name: Collect static files
+        run: |
+          source $VENV_PATH/bin/activate
+          mkdir -p artifacts
+          python3 manage.py collectstatic --noinput > artifacts/collectstatic.txt
+
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            artifacts/collectstatic.txt
+            staticfiles/
+
+  lint:
+    name: Lint (flake8)
+    runs-on: ubuntu-latest
+    needs: build
+
+    env:
+      DJANGO_SETTINGS_MODULE: csstd.settings
+      VENV_PATH: .venv
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Create venv and install dependencies
+        run: |
+          python3 -m venv $VENV_PATH
+          source $VENV_PATH/bin/activate
+          pip install --upgrade pip
+          pip install django flake8 "psycopg[binary]"
+
+      - name: Run flake8
+        run: |
+          source $VENV_PATH/bin/activate
+          mkdir -p artifacts
+          flake8 . --exclude venv,.venv,**/migrations/* --select=E9,F63,F7,F82 > artifacts/flake8.txt || true
+
+      - name: Upload lint artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-artifacts
+          path: artifacts/flake8.txt
+
+  functional:
+    name: Functional checks
+    runs-on: ubuntu-latest
+    needs: lint
+
+    env:
+      DJANGO_SETTINGS_MODULE: csstd.settings
+      VENV_PATH: .venv
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Create venv and install dependencies
+        run: |
+          python3 -m venv $VENV_PATH
+          source $VENV_PATH/bin/activate
+          pip install --upgrade pip
+          pip install django flake8 "psycopg[binary]"
+
+      - name: Check migrations
+        run: |
+          source $VENV_PATH/bin/activate
+          mkdir -p artifacts
+          python3 manage.py makemigrations --check --dry-run > artifacts/migrations_check.txt
+
+      - name: Django system check
+        run: |
+          source $VENV_PATH/bin/activate
+          python3 manage.py check > artifacts/django_check.txt
+
+      - name: Upload functional artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: functional-artifacts
+          path: |
+            artifacts/migrations_check.txt
+            artifacts/django_check.txt
