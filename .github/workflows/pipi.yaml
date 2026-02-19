@@ -2,9 +2,9 @@ name: pipi CI
 
 on:
   push:
-    branches: [ master ]
+    branches: [ flower ]
   pull_request: 
-    branches: [ master ]
+    branches: [ flower ]
 
 jobs:
   build:
